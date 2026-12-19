@@ -15,14 +15,17 @@ creds=[{'id':'PortfolioTestIn1','name':'CI inbound header','type':'httpHeaderAut
 w=json.loads(pathlib.Path('workflows/01-ticket-intake.json').read_text());w['id']='PortfolioSupport';w['name']='Support CI integration';w['nodes'][0]['credentials']={'httpHeaderAuth':{'id':creds[0]['id'],'name':creds[0]['name']}};w['nodes'][0]['parameters']['path']='support-ci-test';w['nodes'][0]['webhookId']='e287ceaa-80a3-4f41-9c88-1999b9e85801';w['nodes'][1]['credentials']={'httpHeaderAuth':{'id':creds[1]['id'],'name':creds[1]['name']}};(root/'workflow.json').write_text(json.dumps(w))
 ticket=json.loads(pathlib.Path('data/sample-ticket.json').read_text());ticket['id']='ci-webhook-001';(root/'ticket.json').write_text(json.dumps(ticket))
 PY
-docker compose cp "$TMP_DIR/credentials.json" n8n:/tmp/ci-credentials.json
-docker compose cp "$TMP_DIR/workflow.json" n8n:/tmp/ci-workflow.json
-docker compose exec -T n8n n8n import:credentials --input=/tmp/ci-credentials.json
-docker compose exec -T n8n rm -f /tmp/ci-credentials.json
-docker compose exec -T n8n n8n import:workflow --input=/tmp/ci-workflow.json
-docker compose exec -T n8n n8n publish:workflow --id=PortfolioSupport
-docker compose restart n8n
-for i in $(seq 1 50); do if curl -fsS http://localhost:5678/ >/dev/null 2>&1; then break; fi; sleep 2; done
+# The isolated runner's UID may differ from the image's node UID.
+# Only synthetic CI credentials are present; the directory is deleted at exit.
+chmod 755 "$TMP_DIR"
+chmod 644 "$TMP_DIR/credentials.json" "$TMP_DIR/workflow.json"
+# Migrate and import while no n8n server process holds the SQLite volume.
+docker compose run --rm --no-deps -T --entrypoint n8n n8n import:workflow --separate --input=/workflows
+docker compose run --rm --no-deps -T -v "$TMP_DIR:/ci:ro" --entrypoint n8n n8n import:credentials --input=/ci/credentials.json
+docker compose run --rm --no-deps -T -v "$TMP_DIR:/ci:ro" --entrypoint n8n n8n import:workflow --input=/ci/workflow.json
+docker compose run --rm --no-deps -T --entrypoint n8n n8n publish:workflow --id=PortfolioSupport
+# Start the server once, after all database mutations are complete.
+docker compose up -d --no-deps --wait --wait-timeout 300 n8n
 curl --fail-with-body --max-time 30 -H "X-Webhook-Key: $TEST_WEBHOOK_KEY" -H 'Content-Type: application/json' --data "@$TMP_DIR/ticket.json" http://localhost:5678/webhook/support-ci-test > "$TMP_DIR/response.json"
 python3 - "$TMP_DIR/response.json" <<'PY'
 import json,sys
