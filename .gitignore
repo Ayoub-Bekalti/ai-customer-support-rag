@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+__pycache__/
+.venv/
+.pytest_cache/
+.coverage
+*.pem
+*.key
+.DS_Store

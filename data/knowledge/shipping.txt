@@ -1,0 +1,1 @@
+Shipment tracking: select Orders in the customer portal and open the tracking link. Standard shipping takes three to five business days after dispatch.
