@@ -83,3 +83,9 @@ This is a screenshot of a custom workflow viewer generated from the exact import
 GitHub Actions runs tests and a Compose integration check on pushes and pull requests. A version tag (`v*`) additionally publishes the tested API image to GitHub Container Registry after both checks pass. No secrets beyond the scoped Actions token are required for image publication.
 
 [Build verification evidence](docs/verification.md)
+
+### Native n8n editor preview
+
+![Imported workflow in the local n8n editor](docs/n8n-editor.png)
+
+Actual capture from an isolated n8n 2.49.9 instance after importing this repository’s workflow. No external credentials or personal data were loaded. Compose targets 3.6.8; see verification notes.
