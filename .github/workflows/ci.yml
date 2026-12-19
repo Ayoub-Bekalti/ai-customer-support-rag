@@ -27,6 +27,7 @@ jobs:
       - run: docker compose up --build -d --wait --wait-timeout 180
       - run: python3 scripts/smoke.py
       - run: docker compose exec -T n8n n8n import:workflow --separate --input=/workflows
+      - run: bash scripts/test_n8n_webhook.sh
       - run: docker compose ps
       - if: always()
         run: docker compose logs --tail=100
