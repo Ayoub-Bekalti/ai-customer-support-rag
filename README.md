@@ -81,3 +81,5 @@ This is a screenshot of a custom workflow viewer generated from the exact import
 ### Release automation
 
 GitHub Actions runs tests and a Compose integration check on pushes and pull requests. A version tag (`v*`) additionally publishes the tested API image to GitHub Container Registry after both checks pass. No secrets beyond the scoped Actions token are required for image publication.
+
+[Build verification evidence](docs/verification.md)
