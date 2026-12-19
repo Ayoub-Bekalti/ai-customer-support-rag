@@ -1,0 +1,66 @@
+{
+  "name": "SupportOps | Ticket Intake",
+  "nodes": [
+    {
+      "id": "a636fcfa-4cbf-5597-8c76-ddc4a2de7b59",
+      "name": "Authenticated ticket webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        300,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "support-ticket",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "5e1847e6-20a3-59d1-a108-81eb82fa3a1e"
+    },
+    {
+      "id": "c4d33aa1-784f-55b6-b238-243807bad139",
+      "name": "Classify, retrieve and route",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/v1/tickets",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2500
+    }
+  ],
+  "connections": {
+    "Authenticated ticket webhook": {
+      "main": [
+        [
+          {
+            "node": "Classify, retrieve and route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}
