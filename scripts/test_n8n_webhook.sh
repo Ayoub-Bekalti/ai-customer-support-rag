@@ -21,10 +21,14 @@ chmod 755 "$TMP_DIR"
 chmod 644 "$TMP_DIR/credentials.json" "$TMP_DIR/workflow.json"
 # Migrate and import while no n8n server process holds the SQLite volume.
 docker compose run --rm --no-deps -T --entrypoint n8n n8n import:workflow --separate --input=/workflows
+# n8n 3.x initializes its active encryption key during normal server startup,
+# not during workflow import. Initialize once, then stop before CLI mutations.
+docker compose up -d --no-deps --wait --wait-timeout 300 n8n
+docker compose stop -t 30 n8n
 docker compose run --rm --no-deps -T -v "$TMP_DIR:/ci:ro" --entrypoint n8n n8n import:credentials --input=/ci/credentials.json
 docker compose run --rm --no-deps -T -v "$TMP_DIR:/ci:ro" --entrypoint n8n n8n import:workflow --input=/ci/workflow.json
 docker compose run --rm --no-deps -T --entrypoint n8n n8n publish:workflow --id=PortfolioSupport
-# Start the server once, after all database mutations are complete.
+# Restart the now-initialized server after all database mutations are complete.
 docker compose up -d --no-deps --wait --wait-timeout 300 n8n
 curl --fail-with-body --max-time 30 -H "X-Webhook-Key: $TEST_WEBHOOK_KEY" -H 'Content-Type: application/json' --data "@$TMP_DIR/ticket.json" http://localhost:5678/webhook/support-ci-test > "$TMP_DIR/response.json"
 python3 - "$TMP_DIR/response.json" <<'PY'
