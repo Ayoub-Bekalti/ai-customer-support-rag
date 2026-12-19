@@ -45,6 +45,15 @@ class TestAPI(unittest.TestCase):
             r=self.post('/v1/tickets',{'id':'model-error','conversation_id':'gamma','message':'How does shipment tracking work?'})
         self.assertEqual(r['status'],'escalated')
         self.assertFalse(r['citations'])
+    def test_imap_mock(self):
+        from unittest.mock import MagicMock
+        mail=MagicMock()
+        mail.__enter__.return_value=mail
+        mail.uid.side_effect=[("OK",[b"123"]),("OK",[(b"header",b"From: test@example.invalid\r\nSubject: Shipment tracking\r\nMessage-ID: <test-123@example.invalid>\r\nContent-Type: text/plain\r\n\r\nHow can I track my shipment?")]),("OK",[b"stored"])]
+        with patch.dict(os.environ, {"IMAP_HOST":"imap.example.invalid","IMAP_USER":"synthetic@example.invalid","IMAP_PASSWORD":"not-real"}):
+            with patch("app.main.imaplib.IMAP4_SSL",return_value=mail):
+                self.assertEqual(self.post("/v1/email/poll",{})["processed"],1)
+        self.assertIn("store", [c.args[0] for c in mail.uid.call_args_list])
     def test_events(self):
         self.post("/v1/events",{"id":"failure","detail":"Workflow execution failed"})
         self.post("/v1/events",{"id":"failure","detail":"Workflow execution failed"})

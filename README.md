@@ -3,7 +3,9 @@
 
 An interview-ready customer support automation prototype: ingestion, ticket classification, evidence retrieval, safe answer drafting, escalation and operational visibility. Built using synthetic fixtures.
 
-The live dashboard runs at http://localhost:8000. A reproducible screenshot script is available under scripts/.
+![Actual dashboard screenshot - synthetic HTTP smoke-run data](docs/dashboard.png)
+
+The live dashboard runs at http://localhost:8000; regenerate the screenshot with scripts/capture_dashboard.py.
 
 ## Why this architecture?
 n8n orchestrates independent workflows without hard-coding credentials. A FastAPI service handles data validation and persistence. PostgreSQL and pgvector perform cosine-similarity retrieval; an optional local Ollama model selects evidence rather than inventing answers. Human agents resolve escalated cases in a minimal operations dashboard.
