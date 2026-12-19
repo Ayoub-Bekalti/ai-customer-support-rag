@@ -34,3 +34,24 @@ jobs:
         run: docker compose down -v
       # For an interactive demo screenshot, run scripts/capture_dashboard.py
       # against the seeded service from an environment with Playwright Chromium.
+  release-image:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [unit, compose]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        run: echo "tag=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.image.outputs.tag }}

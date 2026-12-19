@@ -77,3 +77,7 @@ MIT for repository code. External components retain their own licenses (includin
 ![Documentation viewer screenshot rendered directly from the workflow JSON](docs/workflow-topology.png)
 
 This is a screenshot of a custom workflow viewer generated from the exact importable JSON, not the n8n editor. Reproduce with `pip install playwright; playwright install chromium; python scripts/capture_workflows.py`. Actual n8n editor screenshots can be captured after importing workflows into a running instance.
+
+### Release automation
+
+GitHub Actions runs tests and a Compose integration check on pushes and pull requests. A version tag (`v*`) additionally publishes the tested API image to GitHub Container Registry after both checks pass. No secrets beyond the scoped Actions token are required for image publication.
