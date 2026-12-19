@@ -71,3 +71,9 @@ GitHub Actions runs tests and a Compose integration path with PostgreSQL and n8n
 
 ## License
 MIT for repository code. External components retain their own licenses (including n8n's fair-code licensing and the chosen model). This is a single-tenant reference implementation with production-oriented controls, not a certified or load-tested enterprise service.
+
+## Workflow topology capture
+
+![Documentation viewer screenshot rendered directly from the workflow JSON](docs/workflow-topology.png)
+
+This is a screenshot of a custom workflow viewer generated from the exact importable JSON, not the n8n editor. Reproduce with `pip install playwright; playwright install chromium; python scripts/capture_workflows.py`. Actual n8n editor screenshots can be captured after importing workflows into a running instance.
